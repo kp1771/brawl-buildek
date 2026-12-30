@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;text-alig
 .tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs button,.modes button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--deep);color:#fff;font-weight:800}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .modes{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}.modes button[aria-pressed=true]{background:var(--c);color:var(--ink)}
-main{min-height:50vh;padding-bottom:36px}main h2{color:#fff;font-size:27px;margin:22px 0 12px}main h2 small{font:700 16px Nunito,sans-serif;margin-left:6px}
+main{overflow-anchor:none;min-height:50vh;padding-bottom:36px}main h2{color:#fff;font-size:27px;margin:22px 0 12px}main h2 small{font:700 16px Nunito,sans-serif;margin-left:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .b{background:var(--card);border-radius:14px;padding:12px;display:grid;grid-template-columns:72px 1fr;gap:4px 12px;align-content:start;width:100%}
 .b:hover,.m:hover{box-shadow:0 0 0 4px var(--y)}
@@ -56,9 +56,12 @@ dialog::backdrop{background:#071a55d9}dialog:focus{outline:0}
 .lm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}.lm button{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;background:#eef2ff;border-radius:12px;padding:8px}.lm button:hover{box-shadow:0 0 0 3px var(--bg)}
 .lm img{width:54px;height:62px;object-fit:cover;border-radius:8px}.lm small{display:block;font-size:14px;margin-top:3px}
 footer{background:var(--deep);color:#fff;padding-block:32px}footer .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px}footer h2{font-size:22px;margin-bottom:8px}footer p,footer ul{margin:0 0 8px}footer ul{padding-left:20px}footer a{color:var(--y)}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+@media(hover:hover){.b:hover,.m:hover{background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#ffe680,#fff0)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;overflow:hidden}#fx i{position:absolute;width:14px;height:4px;margin:-2px 0 0 -7px;border-radius:2px;background:var(--y);box-shadow:0 0 0 1.5px var(--ink)}
 @media(max-width:640px){.two{grid-template-columns:1fr}.two>img{height:300px;object-fit:contain;background:var(--ink)}.top{padding-top:18px}.tabs button{flex:1;padding:0 8px;text-align:center}}
 </style></head><body>
-<header class="top w"><h1>Brawl build kereső</h1><p>111 brawler buildje és a 24 ranked map legjobb csapatai. 2026. december 30-i állapot.</p></header>
+<header class="top w"><h1>Brawl build kereső</h1><p><span data-n>111</span> brawler buildje és a <span data-n>24</span> ranked map legjobb csapatai. 2026. december 30-i állapot.</p></header>
 <div class="bar"><div class="w">
 <div class="q"><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Brawler, map vagy játékmód keresése" placeholder="Brawler, map vagy mód"><button class="x" id="clr" aria-label="Keresés törlése" hidden>×</button></div>
 <div class="tabs" id="tabs"><button data-t="all">Mind</button><button data-t="b">Buildek</button><button data-t="m">Mapok</button></div>
@@ -69,8 +72,12 @@ footer{background:var(--deep);color:#fff;padding-block:32px}footer .f{display:gr
 <section><h2>Mit jelentenek az adatok?</h2><p>A százalék az adott brawler győzelmi aránya azon a mapon, nem a csapaté (TrophyCoach, 384 002 ranked meccs, nov. 19. – dec. 16.).</p><p>Az oldal nem frissül magától. Január 2-án Brawl Talk várható, utána változhatnak a buildek.</p></section>
 <section><h2>Források</h2><p>Buildek: DraftMeta, SpenLC, Ash, Bren, TrophyCoach, Kashewz. Mapok: SpenLC, Ash és Enraged videói, <a href="https://trophycoach.com/brawl-stars/guides/best-brawlers-by-mode">TrophyCoach</a>. Képek: <a href="https://brawlify.com">Brawlify</a>.</p><p>Nem hivatalos rajongói oldal. A Brawl Stars és a képek a Supercell tulajdonai, a Supercell nem hagyta jóvá az oldalt.</p></section>
 </div></footer>
-<dialog id="dlg" aria-labelledby="dt"></dialog>
+<dialog id="dlg" aria-labelledby="dt" data-lenis-prevent></dialog>
+<div id="fx" popover="manual" aria-hidden="true"></div>
 <script src="adat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),B=ADAT.b,M=ADAT.m,q=$('q'),out=$('out'),dlg=$('dlg');
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -112,6 +119,32 @@ const mc=m=>`<button class="m" data-go="${m.id}"><img src="img/${m.img}" alt="" 
 const sec=(t,l,f,c)=>l.length?`<h2>${t} <small>${l.length}</small></h2><div class="${c}">${l.map(f).join('')}</div>`:'';
 const chips=()=>`<div class="modes" style="margin-top:14px">${ADAT.modes.map(x=>`<button data-mode="${x.n}" aria-pressed="${mode===x.n}" style="--c:${COL[x.n]}">${x.n}</button>`).join('')}</div>`;
 
+// Animációk: GSAP, Lenis és React Bits mintájú effektek. Nélkülük, vagy kikapcsolt mozgásnál is működik az oldal.
+const G=window.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches?window.gsap:null,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+let lenis=null,seen=new Set();const latszik=new Set();
+if(G&&FINE&&window.Lenis){lenis=new Lenis({lerp:.14});G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
+const enter=G&&new IntersectionObserver(es=>{const uj=[];for(const {target:t,isIntersecting:v} of es){const id=t.dataset.go;
+  if(!v){latszik.delete(id);continue}latszik.add(id);if(!t.fx){t.fx=1;if(!seen.has(id))uj.push(t)}}
+  if(uj.length)G.from(uj,{y:36,scale:.9,duration:.4,ease:'back.out(1.6)',stagger:{amount:Math.min(.25,uj.length*.03)},clearProps:'transform'})});
+const cards=()=>{if(!enter)return;enter.disconnect();seen=new Set(latszik);latszik.clear();out.querySelectorAll('.b,.m').forEach(c=>enter.observe(c))};
+const intro=()=>{if(!G)return;
+  if(window.SplitText){G.registerPlugin(SplitText);const t=new SplitText('.top h1',{type:'words,chars'});G.from(t.chars,{y:-46,rotation:()=>G.utils.random(-25,25),duration:.6,ease:'bounce.out',stagger:.025,onComplete:()=>t.revert()})}
+  document.querySelectorAll('[data-n]').forEach(e=>{const o={v:0},n=+e.textContent;G.to(o,{v:n,duration:.9,ease:'power2.out',onUpdate:()=>e.textContent=Math.round(o.v)})})};
+const pop=uj=>{if(!G)return;if(uj)G.fromTo(dlg,{y:40,scale:.92},{y:0,scale:1,duration:.35,ease:'back.out(1.7)',overwrite:true,clearProps:'transform'});
+  G.from(dlg.querySelectorAll('.big>div,.bl button,.k .p,.lm button'),{y:16,scale:.94,duration:.3,ease:'back.out(1.6)',stagger:{amount:.2},clearProps:'transform'})};
+if(G){
+  if(FINE){const vissza=c=>G.to(c,{rotationX:0,rotationY:0,duration:.35,overwrite:'auto',clearProps:'transform'});let akt=null;
+    out.addEventListener('pointermove',e=>{const c=e.target.closest('.b,.m');if(akt&&akt!==c)vissza(akt);akt=c;if(!c)return;
+      const q=c.getBoundingClientRect(),x=(e.clientX-q.left)/q.width,y=(e.clientY-q.top)/q.height;
+      c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+      G.to(c,{rotationY:(x-.5)*12,rotationX:(.5-y)*12,transformPerspective:700,duration:.25,overwrite:'auto'})});
+    out.addEventListener('pointerleave',()=>{if(akt)vissza(akt);akt=null})}
+  const fx=$('fx');
+  if(fx.showPopover)addEventListener('click',e=>{if(!e.clientX&&!e.clientY)return;if(fx.matches(':popover-open'))fx.hidePopover();fx.showPopover();
+    for(let i=0;i<8;i++){const p=document.createElement('i'),a=i*Math.PI/4;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';fx.append(p);
+      G.fromTo(p,{x:Math.cos(a)*8,y:Math.sin(a)*8,rotation:i*45},{x:Math.cos(a)*34,y:Math.sin(a)*34,scaleX:0,duration:.4,ease:'power2.out',onComplete:()=>{p.remove();if(!fx.children.length&&fx.matches(':popover-open'))fx.hidePopover()}})}})}
+dlg.addEventListener('close',()=>lenis?.start());
+
 const draw=()=>{
   const r=search(q.value);$('clr').hidden=!q.value;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
@@ -132,7 +165,7 @@ const draw=()=>{
     if(tab!=='m')h+=sec(m.length===1?`Ajánlott brawlerek: ${E(m[0].n)}`:'Ajánlott brawlerek ezeken a mapokon',rb,bc,'grid');
     if(!h.includes('data-go'))h+=r.other?`<div class="no" style="margin-top:18px"><h3>${E(r.other)}: nincs hozzá adat</h3><p>Ez a map nincs a mostani 24 ranked map között, ezért nincs hozzá ajánlott csapat. A brawlerek buildjeit itt is használhatod.</p></div>`
       :`<div class="no" style="margin-top:18px"><h3>Nincs ilyen találat</h3><p>${tab==='all'&&!mode?'Nézd meg, jól írtad-e a nevet, vagy próbálj egy rövidebb részt, például „mel” vagy „heist”.':'Váltsd a szűrőt „Mind”-re, hátha ott megvan.'}</p></div>`}
-  out.innerHTML=h};
+  out.innerHTML=h;cards()};
 
 const head=(p,t,s)=>`<div class="dh">${p}<div><h2 id="dt">${E(t)}</h2><p>${s}</p></div><button class="x" data-close aria-label="Bezárás">×</button></div>`;
 const kombo=(k,i)=>{const s=k.win?'videóban lejátszott és megnyert csapat':k.vid===3?'videó ajánlja':k.vid?`videó ajánlja ezt a párost: ${E(k.p.slice(0,k.vid).join(' + '))}`:'pick-listákból és statisztikából összerakva';
@@ -146,7 +179,7 @@ const route=()=>{const id=decodeURIComponent(location.hash.slice(1)),b=B.find(x=
   if(b)dlg.innerHTML=head(pic(b),b.n,b.ok?'Legalább 3 forrás ugyanezt ajánlja':'A források megoszlanak, más build is szóba jöhet')+`<div class="db"><div class="big"><div><span class="l">Gadget</span>${item(b,'g')}</div><div><span class="l">Star power</span>${item(b,'s')}</div><div><span class="l">Gearek</span>${gears(b)}</div></div>${b.o?`<h3>Mikor cseréld?</h3><p class="tip">${E(b.o)}</p>`:''}<h3>Ezeken a mapokon ajánlott</h3>${b.maps.length?`<div class="lm">${b.maps.map(x=>`<button data-go="${x.id}"><img src="img/${x.img}" alt=""><span><b>${E(x.n)}</b><small>${md(x.m)}</small></span></button>`).join('')}</div>`:'<p>Egyik ranked map két ajánlott csapatában sincs benne.</p>'}</div>`;
   else{const o=ADAT.modes.find(x=>x.n===m.m);
     dlg.innerHTML=head('',m.n,md(m.m))+`<div class="db two"><img src="img/${m.img}" alt="${E(m.n)} map felülnézetből"><div><p class="tip">${E(m.t)}</p>${ban(m,o)}${m.k.map(kombo).join('')}<h3>Csapatséma</h3><p>${E(o.seam.replace(/🎬\s*/g,''))}</p></div></div>`}
-  if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+  const uj=!dlg.open;if(uj)dlg.showModal();dlg.scrollTop=0;lenis?.stop();pop(uj)};
 const shut=()=>{history.replaceState(null,'',location.pathname+location.search);dlg.close()};
 const go=id=>{if(location.hash==='#'+id)route();else location.hash=id};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-close],[data-mode],[data-t]');
@@ -155,12 +188,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
   else if(d.mode){mode=mode===d.mode?'':d.mode;draw()}
   else{tab=d.t;mode='';draw()}});
 dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
-const bar=document.querySelector('.bar');
-q.addEventListener('input',()=>{if(scrollY>bar.offsetTop)scrollTo(0,document.querySelector('.top').offsetHeight);draw()});
+q.addEventListener('input',()=>{const y=document.querySelector('.top').offsetHeight;if(scrollY>y){lenis?.scrollTo(y,{immediate:true,force:true});scrollTo({top:y,behavior:"instant"})}draw()});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=q.value&&out.querySelector('[data-go]');if(f){q.blur();go(f.dataset.go)}}if(e.key==='Escape'){q.value='';draw()}});
 $('clr').addEventListener('click',()=>{q.value='';draw();q.focus()});
 addEventListener('hashchange',route);
-const start=d=>{if(d?.tab){q.value=d.q||'';tab=d.tab;mode=d.mode||''}draw();route()};
+const start=d=>{if(d?.tab){q.value=d.q||'';tab=d.tab;mode=d.mode||''}draw();route();intro()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:q.value,tab,mode}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
