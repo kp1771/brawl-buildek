@@ -39,7 +39,7 @@ main{overflow-anchor:none;min-height:50vh;padding-bottom:48px}main h2{font-size:
 .b h3{font-size:17px}.b .hd{display:grid;gap:8px;align-content:center;justify-items:start}
 .pic{width:72px;height:72px;border-radius:14px;background:#000;border:2px solid var(--r);display:grid;place-items:center;color:var(--r);font:700 20px Unbounded,sans-serif;object-fit:cover}
 .it{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:500;line-height:1.25}
-.it i{flex:none;width:34px;height:34px;border-radius:10px;background-color:#05050a;background-size:510px auto;font:700 13px/34px Outfit,sans-serif;text-align:center;color:#3be06f}.it.s i{color:#ffd21f}
+.it i{flex:none;width:38px;height:38px;border-radius:10px;background-size:570px auto;font:700 13px/38px Outfit,sans-serif;text-align:center;color:#3be06f}.it.s i{color:#ffd21f}
 .gs{display:flex;flex-wrap:wrap;gap:6px}.g{--t:#c3c6e6;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:600;color:var(--t);background:color-mix(in srgb,var(--t) 15%,#0000)}
 .Damage{--t:#ff8d7e}.Shield{--t:#74b6ff}.Health{--t:#4fe695}.Speed{--t:#ffd84d}.Vision{--t:#cf9bff}
 .o{grid-column:1/-1;font-size:15px;color:#ffb978}
@@ -87,7 +87,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 </div></footer>
 <dialog id="dlg" aria-labelledby="dt" data-lenis-prevent></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
-<script src="adat.js"></script>
+<script src="adat.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
@@ -125,7 +125,7 @@ const search=raw=>{
 // Ritkaság színe; akinél nincs adat, az alap neon
 const rc=b=>b.col||'#1fe5ff';
 const pic=b=>b.img?`<img class="pic" src="img/${b.img}" alt="" loading="lazy" width="72" height="72">`:`<span class="pic" aria-hidden="true">${E(b.n.split(' ').map(w=>w[0]).join(''))}</span>`;
-const ico=(i,t)=>i==null?`<i>${t}</i>`:`<i style="background-image:url(img/ikonok.webp);background-position:${-(i%15)*34}px ${-Math.floor(i/15)*34}px"></i>`;
+const ico=(i,t)=>i==null?`<i>${t}</i>`:`<i style="background-image:url(img/ikonok.webp?v=2);background-position:${-(i%15)*38}px ${-Math.floor(i/15)*38}px"></i>`;
 const item=(b,t)=>t==='g'?`<span class="it g1">${ico(b.gi,'G')}${E(b.g)}</span>`:`<span class="it s">${ico(b.si,'SP')}${E(b.s)}</span>`;
 const gears=b=>`<span class="gs">${b.ge.map(g=>`<span class="g ${g.split(' ')[0]===g?g:''}">${E(g)}</span>`).join('')}</span>`;
 const md=m=>`<span class="md" style="--c:${COL[m]}">${m}</span>`;
