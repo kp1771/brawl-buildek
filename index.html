@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
 <title>Brawl build kereső</title>
-<meta name="claude:search" content="Magyar nyelvű Brawl Stars kereső. Egy keresőmezőbe brawler, map vagy játékmód nevét írva megjelenik a legjobb build (gadget, star power, gearek) és a ranked mapok ajánlott csapatai. Kék, játékos kártyás oldal, brawler- és mapképekkel. Build puska, tier és map útmutató.">
+<meta name="claude:search" content="Magyar nyelvű Brawl Stars kereső. Egy keresőmezőbe brawler, map vagy játékmód nevét írva megjelenik a legjobb build (gadget, star power, gearek) és a ranked mapok ajánlott csapatai és banjai. Kék, játékos kártyás oldal, brawler- és mapképekkel. Build puska, tier és map útmutató.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -51,6 +51,8 @@ dialog::backdrop{background:#071a55d9}dialog:focus{outline:0}
 .k{background:#eef2ff;border-radius:12px;padding:12px;margin-bottom:12px}.k>p{font-size:15px;color:var(--mute);margin:0 0 8px}
 .k .p{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;width:100%;background:#fff;border-radius:10px;padding:8px;margin-top:6px}.k .p:hover{box-shadow:0 0 0 3px var(--bg)}
 .k .pic{width:52px;height:52px}.k .p b{font:19px "Lilita One",sans-serif}.k .p small{font-size:14px;font-weight:700;display:block;line-height:1.35}
+.ban{background:#ffe1dd;border-radius:12px;padding:12px;margin-bottom:12px}.ban p{margin:10px 0 6px;font-size:15px}.ban small{display:block;font-size:14px;margin-top:8px}
+.bl{display:flex;flex-wrap:wrap;gap:8px}.bl button{display:flex;align-items:center;gap:8px;min-height:48px;background:#fff;border-radius:10px;padding:4px 12px 4px 4px;font-weight:800}.bl button:hover{box-shadow:0 0 0 3px #c22a1a}.bl .pic{width:40px;height:40px;font-size:16px}
 .lm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}.lm button{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;background:#eef2ff;border-radius:12px;padding:8px}.lm button:hover{box-shadow:0 0 0 3px var(--bg)}
 .lm img{width:54px;height:62px;object-fit:cover;border-radius:8px}.lm small{display:block;font-size:14px;margin-top:3px}
 footer{background:var(--deep);color:#fff;padding-block:32px}footer .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px}footer h2{font-size:22px;margin-bottom:8px}footer p,footer ul{margin:0 0 8px}footer ul{padding-left:20px}footer a{color:var(--y)}
@@ -135,11 +137,15 @@ const draw=()=>{
 const head=(p,t,s)=>`<div class="dh">${p}<div><h2 id="dt">${E(t)}</h2><p>${s}</p></div><button class="x" data-close aria-label="Bezárás">×</button></div>`;
 const kombo=(k,i)=>{const s=k.win?'videóban lejátszott és megnyert csapat':k.vid===3?'videó ajánlja':k.vid?`videó ajánlja ezt a párost: ${E(k.p.slice(0,k.vid).join(' + '))}`:'pick-listákból és statisztikából összerakva';
   return `<div class="k"><h3>${i+1}. csapat</h3><p>${s[0].toUpperCase()+s.slice(1)}</p>${k.p.map(by).map(b=>`<button class="p" data-go="${b.id}">${pic(b)}<span><b>${E(b.n)}</b><small>${E(b.g)} · ${E(b.s)}</small><small>${E(b.ge.join(' + '))}</small></span></button>`).join('')}</div>`};
+// Banok: általános tanács + a mód extra banja. Ezeken a mapokon Vince nem jó első pick
+const NEMVINCE=['Bridge Too Far','Hot Potato'];
+const ban=(m,o)=>{const kiv=NEMVINCE.includes(m.n),l=(t,a)=>`<p>${t}</p><div class="bl">${a.map(by).map(b=>`<button data-go="${b.id}">${pic(b)}${E(b.n)}</button>`).join('')}</div>`;
+  return `<div class="ban"><h3>Kit bannolj?</h3>${l('Ha az ellenfél választ először',kiv?['Thunder Frogs']:['Thunder Frogs','Vince'])}${l('Ha ti választotok először',['Edgar'])}${o.ban?l(`Extra ban ${o.n} módban, az egyik`,o.ban.split(' vagy ')):''}${kiv?'<small>Vince ezen a mapon nem jó első pick, ezért itt kevésbé fontos bannolni.</small>':''}</div>`};
 const route=()=>{const id=decodeURIComponent(location.hash.slice(1)),b=B.find(x=>x.id===id),m=M.find(x=>x.id===id);
   if(!b&&!m){if(dlg.open)dlg.close();return}
   if(b)dlg.innerHTML=head(pic(b),b.n,b.ok?'Legalább 3 forrás ugyanezt ajánlja':'A források megoszlanak, más build is szóba jöhet')+`<div class="db"><div class="big"><div><span class="l">Gadget</span>${item(b,'g')}</div><div><span class="l">Star power</span>${item(b,'s')}</div><div><span class="l">Gearek</span>${gears(b)}</div></div>${b.o?`<h3>Mikor cseréld?</h3><p class="tip">${E(b.o)}</p>`:''}<h3>Ezeken a mapokon ajánlott</h3>${b.maps.length?`<div class="lm">${b.maps.map(x=>`<button data-go="${x.id}"><img src="img/${x.img}" alt=""><span><b>${E(x.n)}</b><small>${md(x.m)}</small></span></button>`).join('')}</div>`:'<p>Egyik ranked map két ajánlott csapatában sincs benne.</p>'}</div>`;
   else{const o=ADAT.modes.find(x=>x.n===m.m);
-    dlg.innerHTML=head('',m.n,md(m.m))+`<div class="db two"><img src="img/${m.img}" alt="${E(m.n)} map felülnézetből"><div><p class="tip">${E(m.t)}</p>${m.k.map(kombo).join('')}<h3>Csapatséma</h3><p>${E(o.seam.replace(/🎬\s*/g,''))}</p>${o.ban?`<p><b>Extra ban:</b> ${E(o.ban)}</p>`:''}</div></div>`}
+    dlg.innerHTML=head('',m.n,md(m.m))+`<div class="db two"><img src="img/${m.img}" alt="${E(m.n)} map felülnézetből"><div><p class="tip">${E(m.t)}</p>${ban(m,o)}${m.k.map(kombo).join('')}<h3>Csapatséma</h3><p>${E(o.seam.replace(/🎬\s*/g,''))}</p></div></div>`}
   if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 const shut=()=>{history.replaceState(null,'',location.pathname+location.search);dlg.close()};
 const go=id=>{if(location.hash==='#'+id)route();else location.hash=id};
